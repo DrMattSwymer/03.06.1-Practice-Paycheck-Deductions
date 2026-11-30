@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay Stub Learning Lab</title>
+<style>
+:root{
+  --navy:#17365d; --blue:#245b9e; --light:#eef4fb; --line:#b8c2cc;
+  --ink:#17202a; --muted:#5e6a75; --good:#176b3a; --bad:#a32626;
+  --paper:#fff; --canvas:#eef1f4; --gold:#c6942d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.app{max-width:1180px;margin:0 auto;padding:20px}
+.topbar{
+  background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 26px;
+  border-radius:12px 12px 0 0;box-shadow:0 5px 18px rgba(0,0,0,.14)
+}
+.topbar h1{margin:0 0 5px;font-size:28px}
+.topbar p{margin:0;opacity:.92;font-size:14px}
+.student-strip{
+  display:grid;grid-template-columns:1.6fr .7fr .8fr;gap:12px;margin-top:16px
+}
+.student-strip label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.student-strip input{
+  width:100%;margin-top:4px;padding:8px 10px;border:1px solid rgba(255,255,255,.5);
+  border-radius:6px;background:rgba(255,255,255,.95);color:#17202a;font-size:13px
+}
+.tabs{
+  display:flex;gap:4px;background:#dfe5eb;padding:8px 8px 0;border-left:1px solid #c9d0d7;
+  border-right:1px solid #c9d0d7
+}
+.tab{
+  border:0;padding:12px 16px;background:#cbd4dd;color:#24313d;font-weight:700;cursor:pointer;
+  border-radius:8px 8px 0 0;font-size:14px;display:flex;align-items:center;gap:8px
+}
+.tab.active{background:#fff;color:var(--navy)}
+.tab-badge{
+  display:inline-flex;min-width:24px;height:20px;padding:0 6px;align-items:center;justify-content:center;
+  border-radius:999px;background:#fff;color:#52606d;font-size:11px
+}
+.tab.active .tab-badge{background:#eaf1f8;color:var(--navy)}
+.tab-badge.done{background:#dff2e5!important;color:var(--good)!important}
+.panel{
+  display:none;background:#fff;padding:22px;border:1px solid #c9d0d7;border-top:0;
+  box-shadow:0 5px 18px rgba(0,0,0,.10)
+}
+.panel.active{display:block}
+.instruction{
+  margin:0 0 16px;padding:12px 14px;border-left:4px solid var(--blue);background:#f3f7fb;font-size:14px
+}
+.concept-flow{
+  display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:10px;
+  margin:16px 0 18px;padding:14px;border:1px solid #c9d6e2;background:#f8fbfe;border-radius:10px
+}
+.flow-card{text-align:center;padding:10px;border-radius:8px;background:#fff;border:1px solid #d8e0e8}
+.flow-card strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#4a5b6b}
+.flow-card span{display:block;font-size:20px;font-weight:800;margin-top:4px}
+.flow-arrow{font-size:24px;color:#7a8793}
+
+/* PAY STUB */
+.stub{
+  background:var(--paper);border:1px solid #666;box-shadow:0 3px 12px rgba(0,0,0,.12);
+  font-family:"Courier New",Courier,monospace;font-size:12.5px
+}
+.stub-header{display:grid;grid-template-columns:1.6fr .9fr;border-bottom:2px solid #333}
+.company{padding:14px 16px}
+.company .name{
+  font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:19px;letter-spacing:.4px
+}
+.company small{display:block;line-height:1.38;color:#333}
+.statement{padding:13px 16px;border-left:1px solid #777;text-align:right}
+.statement .label{
+  font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:15px;letter-spacing:.8px
+}
+.stub-meta{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #777}
+.meta-cell{padding:8px 9px;border-right:1px solid #aaa;min-height:50px}
+.meta-cell:last-child{border-right:0}
+.stub-label{
+  display:block;font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;color:#555;
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px
+}
+.section-title{
+  background:#27384a;color:#fff;padding:5px 8px;font-family:Arial,Helvetica,sans-serif;
+  font-weight:800;font-size:11px;letter-spacing:.7px;text-transform:uppercase
+}
+.stub table{width:100%;border-collapse:collapse}
+.stub th{
+  padding:6px 7px;background:#e9ecef;border-right:1px solid #888;border-bottom:1px solid #777;
+  text-align:left;font-family:Arial,Helvetica,sans-serif;font-size:9px;text-transform:uppercase
+}
+.stub th.num,.stub td.num{text-align:right}
+.stub td{padding:6px 7px;border-right:1px solid #bbb;border-bottom:1px solid #ccc;vertical-align:middle}
+.stub td:last-child,.stub th:last-child{border-right:0}
+.stub tr.total-row td{font-weight:800;background:#eef1f4;border-top:2px solid #687583}
+.stub tr.total-row td:first-child{font-family:Arial,Helvetica,sans-serif;text-transform:uppercase;font-size:10px;letter-spacing:.35px}
+.stub-section + .stub-section{border-top:1px solid #777}
+.stub-grid{display:grid;grid-template-columns:1.25fr .75fr}
+.stub-grid > div:first-child{border-right:1px solid #777}
+.summary-row{display:flex;justify-content:space-between;padding:8px 11px;border-bottom:1px solid #bbb;gap:20px}
+.summary-row strong{font-family:Arial,Helvetica,sans-serif}
+.summary-row.net{background:#edf4ec;font-size:17px;border-top:2px solid #333;border-bottom:0}
+.direct-deposit{padding:8px 10px;font-size:10.5px;color:#444;border-top:1px solid #777}
+.earnings-note{font-size:10px;color:#546270;padding:7px 9px;background:#f7f9fb;border-top:1px solid #c7d0d9}
+.help{
+  display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid #5d6d7e;
+  border-radius:50%;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:12px;color:var(--navy);
+  background:#fff;cursor:pointer;margin-left:5px;vertical-align:middle
+}
+.help:hover,.help:focus{background:#e7f0fb}
+.popover{
+  position:fixed;z-index:50;width:min(370px,calc(100vw - 30px));background:#fff;border:1px solid #87929d;
+  border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.23);padding:14px 16px;display:none;
+  font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45
+}
+.popover.show{display:block}
+.popover b{color:var(--navy)}
+.popover .subhead{margin-top:8px;font-weight:800;font-size:11px;text-transform:uppercase;color:#52606d}
+.popover .math{margin-top:5px;background:#f1f5f9;border-radius:5px;padding:8px;font-family:"Courier New",monospace}
+.popover-close{
+  float:right;border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:#5e6a75;
+  padding:2px 4px;margin:-4px -6px 0 6px
+}
+.popover-close:hover,.popover-close:focus{color:var(--navy)}
+
+/* INPUTS */
+.money-input,.answer-input{
+  width:108px;padding:5px 6px;font-family:"Courier New",monospace;border:2px solid #7a8793;
+  border-radius:4px;background:#fffde9;text-align:right;font-size:13px
+}
+.answer-input.text{width:100%;text-align:left;font-family:Arial,Helvetica,sans-serif}
+.money-input.correct,.answer-input.correct{border-color:var(--good);background:#effaf3}
+.money-input.incorrect,.answer-input.incorrect{border-color:var(--bad);background:#fff0f0}
+.status-icon{font-family:Arial,Helvetica,sans-serif;font-weight:bold;margin-left:4px}
+.ok{color:var(--good)} .no{color:var(--bad)}
+.blank-cell{white-space:nowrap}
+.practice-toolbar,.question-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 15px}
+.btn{border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-secondary{background:#e2e8f0;color:#253241;border:1px solid #bcc7d2}
+.btn-success{background:var(--good);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.progress{margin-left:auto;font-size:13px;font-weight:700;color:#475569}
+.version-pill{
+  display:inline-block;padding:5px 8px;border-radius:999px;background:#eef2f6;color:#475569;
+  font-size:11px;font-weight:700
+}
+
+/* QUESTIONS */
+.questions{max-width:880px;margin:0 auto}
+.q-card{border:1px solid #cbd5df;border-radius:9px;padding:13px 15px;margin-bottom:10px;background:#fff}
+.q-card label{display:block;font-weight:700;margin-bottom:8px;line-height:1.4}
+.q-num{display:inline-block;min-width:27px;color:var(--navy)}
+.feedback{margin-top:6px;font-size:12px;min-height:15px}
+.completion{
+  margin-top:16px;border:2px solid #aab6c1;background:#f8fafc;border-radius:10px;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:15px
+}
+.completion.done{border-color:#7ab68f;background:#eef9f1}
+.completion strong{display:block;margin-bottom:3px}
+.small-note{font-size:12px;color:#596775}
+.print-only{display:none}
+
+/* MODAL */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(18,28,38,.45);display:none;align-items:center;justify-content:center;
+  z-index:80;padding:20px
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  width:min(430px,100%);background:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.28);
+  padding:20px
+}
+.modal h3{margin:0 0 8px}
+.modal p{margin:0 0 16px;color:#52606d;line-height:1.45}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+
+@media(max-width:800px){
+  .stub-header,.stub-grid{grid-template-columns:1fr}
+  .statement{border-left:0;border-top:1px solid #777;text-align:left}
+  .stub-meta{grid-template-columns:1fr 1fr}
+  .meta-cell:nth-child(2){border-right:0}
+  .stub-grid > div:first-child{border-right:0}
+  .stub{overflow-x:auto}
+  .progress{width:100%;margin-left:0}
+  .student-strip{grid-template-columns:1fr}
+  .concept-flow{grid-template-columns:1fr}
+  .flow-arrow{transform:rotate(90deg)}
+}
+
+/* EXACT THREE-PAGE PRINT PACKET */
+@media print{
+  body{background:#fff}
+  .app{max-width:none;padding:0}
+  .topbar,.tabs,.instruction,.practice-toolbar,.question-toolbar,.no-print,.help,.completion,.concept-flow{display:none!important}
+  .print-only{display:block}
+  .panel{
+    display:block!important;border:0;box-shadow:none;padding:0;margin:0;
+    break-after:page;page-break-after:always
+  }
+  #questionsPanel{break-after:auto;page-break-after:auto}
+  .print-page-header{
+    display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid #333;
+    padding-bottom:5px;margin-bottom:8px;font-family:Arial,Helvetica,sans-serif
+  }
+  .print-page-header .left strong{font-size:15px}
+  .print-page-header .left div,.print-page-header .right{font-size:10px;color:#475569}
+  .print-page-title{
+    font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:800;margin:0 0 7px
+  }
+  .stub{
+    box-shadow:none;font-size:10.2px;break-inside:avoid;page-break-inside:avoid
+  }
+  .company{padding:9px 11px}
+  .company .name{font-size:15px}
+  .company small{line-height:1.2}
+  .statement{padding:9px 11px}
+  .statement .label{font-size:12px}
+  .meta-cell{padding:5px 6px;min-height:38px}
+  .stub-label{font-size:7.5px}
+  .section-title{padding:4px 6px;font-size:8.5px}
+  .stub th{padding:4px 5px;font-size:7.5px}
+  .stub td{padding:4px 5px}
+  .summary-row{padding:5px 7px}
+  .summary-row.net{font-size:13px}
+  .direct-deposit,.earnings-note{font-size:8px;padding:5px 7px}
+  .money-input,.answer-input{
+    border:0!important;background:transparent!important;padding:0;font-weight:700
+  }
+  .status-icon,.feedback{display:none!important}
+  .questions{max-width:none}
+  .q-card{
+    border:0;border-bottom:1px solid #cfd6dd;border-radius:0;padding:7px 0;margin:0;break-inside:avoid
+  }
+  .q-card label{font-size:10.5px;margin-bottom:3px}
+  .answer-input{width:100%;text-align:left!important;font-size:10.5px;font-family:Arial,Helvetica,sans-serif}
+  .print-footer{
+    margin-top:8px;padding-top:5px;border-top:1px solid #aaa;font-size:8.5px;color:#596775;
+    display:flex;justify-content:space-between
+  }
+  @page{size:letter portrait;margin:.34in}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>Pay Stub Learning Lab</h1>
+    <p>Learn the parts of a paycheck, complete a realistic practice stub, answer the questions, then download your completed work as a PDF.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <button class="btn btn-secondary" id="saveProgressBtn" type="button">Save Progress</button>
+      <button class="btn btn-secondary" id="loadProgressBtn" type="button">Load Progress</button>
+      <input id="progressFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p style="font-size:.82rem">To continue on another device: Save Progress, put the .json file in OneDrive, then use Load Progress here. Save again before leaving.</p>
+    <p id="fileStatus" role="status" aria-live="polite" style="font-size:.85rem" hidden></p>
+    <div class="student-strip">
+      <label>Student Name<input id="studentName" autocomplete="name" placeholder="First and last name"></label>
+      <label>Class / Period<input id="studentPeriod" placeholder="Example: 3rd"></label>
+      <label>Date<input id="studentDate" type="date"></label>
+    </div>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab active" data-target="referencePanel">1. Reference <span class="tab-badge done" id="tab1Badge">✓</span></button>
+    <button class="tab" data-target="practicePanel">2. Practice <span class="tab-badge" id="tab2Badge">0/6</span></button>
+    <button class="tab" data-target="questionsPanel">3. Questions <span class="tab-badge" id="tab3Badge">0/6</span></button>
+  </div>
+
+  <section id="referencePanel" class="panel active">
+    <div class="print-only print-page-header">
+      <div class="left"><strong>PAY STUB LEARNING LAB</strong><div id="printStudent1"></div></div>
+      <div class="right">Page 1 of 3</div>
+    </div>
+    <div class="print-only print-page-title">Part 1 — Reference Pay Stub</div>
+
+    <p class="instruction"><strong>Reference:</strong> Click any <b>?</b> icon to see what that part means, whether it is a percentage or fixed deduction, and how the amount is calculated.</p>
+
+    <div class="concept-flow no-print">
+      <div class="flow-card"><strong>Gross Pay</strong><span>$1,760.00</span></div>
+      <div class="flow-arrow">−</div>
+      <div class="flow-card"><strong>Taxes + Deductions</strong><span>$501.44</span></div>
+      <div class="flow-arrow">=</div>
+      <div class="flow-card"><strong>Net Pay</strong><span>$1,258.56</span></div>
+    </div>
+
+    <div class="stub">
+      <div class="stub-header">
+        <div class="company">
+          <div class="name">PEACHTREE INDUSTRIAL SERVICES, INC.</div>
+          <small>1840 Commerce Parkway</small><small>Atlanta, GA 30318</small><small>Employer ID: 58-***4821</small>
+        </div>
+        <div class="statement">
+          <div class="label">EARNINGS STATEMENT</div>
+          <div>Statement No. 00018452</div><div>Pay Date: 05/20/2026</div>
+        </div>
+      </div>
+
+      <div class="stub-meta">
+        <div class="meta-cell"><span class="stub-label">Employee</span>Jordan Carter</div>
+        <div class="meta-cell"><span class="stub-label">Employee ID</span>10482</div>
+        <div class="meta-cell"><span class="stub-label">Department / Job</span>Operations / Warehouse Associate</div>
+        <div class="meta-cell"><span class="stub-label">Pay Period</span>05/01/2026 - 05/15/2026</div>
+      </div>
+      <div class="stub-meta">
+        <div class="meta-cell"><span class="stub-label">Pay Frequency</span>Biweekly</div>
+        <div class="meta-cell"><span class="stub-label">Federal Filing Status</span>Single</div>
+        <div class="meta-cell"><span class="stub-label">State Filing Status</span>Single</div>
+        <div class="meta-cell"><span class="stub-label">Available PTO</span>42.5 hours</div>
+      </div>
+      <div class="stub-meta">
+        <div class="meta-cell" style="grid-column:span 2"><span class="stub-label">Employee Address</span>219 Maple Ridge Ln, Marietta, GA 30060</div>
+        <div class="meta-cell"><span class="stub-label">SSN</span>***-**-2210</div>
+        <div class="meta-cell"><span class="stub-label">Hire Date</span>03/11/2023</div>
+      </div>
+
+      <div class="section-title">Earnings</div>
+      <table>
+        <thead><tr><th>Description</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Current</th><th class="num">YTD</th></tr></thead>
+        <tbody>
+          <tr><td>Regular <button class="help" data-help="regular">?</button></td><td class="num">80.00</td><td class="num">$20.00</td><td class="num">$1,600.00</td><td class="num">$14,880.00</td></tr>
+          <tr><td>Holiday <button class="help" data-help="holiday">?</button></td><td class="num">8.00</td><td class="num">$20.00</td><td class="num">$160.00</td><td class="num">$640.00</td></tr>
+          <tr class="total-row"><td colspan="3">Gross Pay <button class="help" data-help="gross">?</button></td><td class="num">$1,760.00</td><td class="num">$15,520.00</td></tr>
+        </tbody>
+      </table>
+
+      <div class="stub-grid">
+        <div>
+          <div class="stub-section">
+            <div class="section-title">Deductions</div>
+            <table>
+              <thead><tr><th>Description</th><th class="num">Current</th><th class="num">YTD</th></tr></thead>
+              <tbody>
+                <tr><td>401(k) Retirement <button class="help" data-help="retirement">?</button></td><td class="num">$70.40</td><td class="num">$603.20</td></tr>
+                <tr><td>Medical Insurance <button class="help" data-help="health">?</button></td><td class="num">$50.00</td><td class="num">$450.00</td></tr>
+                <tr class="total-row"><td>Total Deductions <button class="help" data-help="otherded">?</button></td><td class="num">$120.40</td><td class="num">$1,053.20</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="stub-section">
+            <div class="section-title">Taxes Withheld</div>
+            <table>
+              <thead><tr><th>Description</th><th class="num">Current</th><th class="num">YTD</th></tr></thead>
+              <tbody>
+                <tr><td>Federal Income Tax <button class="help" data-help="federal">?</button></td><td class="num">$176.00</td><td class="num">$1,524.00</td></tr>
+                <tr><td>GA State Income Tax <button class="help" data-help="state">?</button></td><td class="num">$52.80</td><td class="num">$457.20</td></tr>
+                <tr><td>Local Withholding <button class="help" data-help="local">?</button></td><td class="num">$17.60</td><td class="num">$152.40</td></tr>
+                <tr><td>Social Security <button class="help" data-help="ss">?</button></td><td class="num">$109.12</td><td class="num">$944.88</td></tr>
+                <tr><td>Medicare <button class="help" data-help="medicare">?</button></td><td class="num">$25.52</td><td class="num">$220.98</td></tr>
+                <tr class="total-row"><td>Total Taxes <button class="help" data-help="taxes">?</button></td><td class="num">$381.04</td><td class="num">$3,299.46</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Pay Summary</div>
+          <div class="summary-row"><strong>Total Hours Worked</strong><span>88.00</span></div>
+          <div class="summary-row"><strong>Gross Pay</strong><span>$1,760.00</span></div>
+          <div class="summary-row"><strong>Taxes Withheld</strong><span>$381.04</span></div>
+          <div class="summary-row"><strong>Deductions</strong><span>$120.40</span></div>
+          <div class="summary-row"><strong>Total Taxes + Deductions <button class="help" data-help="deductions">?</button></strong><span>$501.44</span></div>
+          <div class="summary-row net"><strong>NET PAY <button class="help" data-help="net">?</button></strong><span>$1,258.56</span></div>
+        </div>
+      </div>
+      <div class="earnings-note">Classroom simplification: federal, state, and local withholding are shown as simplified rates for practice. Actual income-tax withholding varies by employee and tax rules.</div>
+      <div class="direct-deposit"><b>Payment Method:</b> Direct Deposit &nbsp; | &nbsp; Checking ****3927 &nbsp; | &nbsp; Amount Deposited: <b>$1,258.56</b></div>
+    </div>
+    <div class="print-only print-footer"><span>Reference example</span><span>Page 1 of 3</span></div>
+  </section>
+
+  <section id="practicePanel" class="panel">
+    <div class="print-only print-page-header">
+      <div class="left"><strong>PAY STUB LEARNING LAB</strong><div id="printStudent2"></div></div>
+      <div class="right">Page 2 of 3</div>
+    </div>
+    <div class="print-only print-page-title">Part 2 — Practice Pay Stub</div>
+
+    <p class="instruction"><strong>Practice:</strong> This pay stub is generated for you. Fill in every yellow blank. The missing fields vary by version, but every answer can be found using the information shown.</p>
+    <div class="practice-toolbar no-print">
+      <button class="btn btn-secondary" id="newStubBtn">Generate New Practice Stub</button>
+      <button class="btn btn-secondary" id="clearAnswersBtn">Clear My Answers</button>
+      <span class="version-pill" id="versionPill">Version PS-0000</span>
+      <span class="small-note">Generating a new stub clears your answers.</span>
+      <span class="progress" id="practiceProgress">Practice: 0 / 6 correct</span>
+    </div>
+
+    <div class="stub">
+      <div class="stub-header">
+        <div class="company">
+          <div class="name">PEACHTREE INDUSTRIAL SERVICES, INC.</div>
+          <small>1840 Commerce Parkway</small><small>Atlanta, GA 30318</small><small>Employer ID: 58-***4821</small>
+        </div>
+        <div class="statement">
+          <div class="label">EARNINGS STATEMENT</div>
+          <div id="practiceStatement">Statement No. 00021984</div><div>Pay Date: <span id="practicePayDate">08/28/2026</span></div>
+        </div>
+      </div>
+
+      <div class="stub-meta">
+        <div class="meta-cell"><span class="stub-label">Employee</span><span id="pName">Taylor Morgan</span></div>
+        <div class="meta-cell"><span class="stub-label">Employee ID</span><span id="pEmpId">11837</span></div>
+        <div class="meta-cell"><span class="stub-label">Department / Job</span><span id="pDept">Operations / Warehouse Associate</span></div>
+        <div class="meta-cell"><span class="stub-label">Pay Period</span><span id="practicePeriod">08/10/2026 - 08/23/2026</span></div>
+      </div>
+      <div class="stub-meta">
+        <div class="meta-cell"><span class="stub-label">Pay Frequency</span>Biweekly</div>
+        <div class="meta-cell"><span class="stub-label">Federal Filing Status</span><span id="pFedFiling">Single</span></div>
+        <div class="meta-cell"><span class="stub-label">State Filing Status</span><span id="pStateFiling">Single</span></div>
+        <div class="meta-cell"><span class="stub-label">Available PTO</span><span id="pPTO">36.5 hours</span></div>
+      </div>
+      <div class="stub-meta">
+        <div class="meta-cell" style="grid-column:span 2"><span class="stub-label">Employee Address</span><span id="pAddress">—</span></div>
+        <div class="meta-cell"><span class="stub-label">SSN</span><span id="pSSN">—</span></div>
+        <div class="meta-cell"><span class="stub-label">Hire Date</span><span id="pHireDate">—</span></div>
+      </div>
+
+      <div class="section-title">Earnings</div>
+      <table>
+        <thead><tr><th>Description</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Current</th><th class="num">YTD</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Regular</td><td class="num" id="pRegHours"></td><td class="num" id="pRate"></td>
+            <td class="num" id="cellRegular"></td><td class="num" id="pRegularYTD"></td>
+          </tr>
+          <tr>
+            <td>Overtime (1.5×)</td><td class="num" id="pOtHours"></td><td class="num" id="pOtRate"></td>
+            <td class="num" id="cellOvertime"></td><td class="num" id="pOtYTD"></td>
+          </tr>
+          <tr class="total-row"><td colspan="3">Gross Pay</td><td class="num" id="cellGross"></td><td class="num" id="pGrossYTD"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="stub-grid">
+        <div>
+          <div class="stub-section">
+            <div class="section-title">Deductions</div>
+            <table>
+              <thead><tr><th>Description</th><th class="num">Current</th><th class="num">YTD</th></tr></thead>
+              <tbody>
+                <tr><td>401(k) Retirement (4.00%)</td><td class="num" id="cellRetirement"></td><td class="num" id="pRetYTD"></td></tr>
+                <tr><td>Medical Insurance (fixed)</td><td class="num">$50.00</td><td class="num" id="pHealthYTD"></td></tr>
+                <tr class="total-row"><td>Total Deductions</td><td class="num" id="cellOtherDed"></td><td class="num" id="pOtherDedYTD"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="stub-section">
+            <div class="section-title">Taxes Withheld</div>
+            <table>
+              <thead><tr><th>Description</th><th class="num">Current</th><th class="num">YTD</th></tr></thead>
+              <tbody>
+                <tr><td>Federal Income Tax (classroom rate 10.00%)</td><td class="num" id="cellFederal"></td><td class="num" id="pFedYTD"></td></tr>
+                <tr><td>GA State Income Tax (classroom rate 3.00%)</td><td class="num" id="cellState"></td><td class="num" id="pStateYTD"></td></tr>
+                <tr><td>Local Withholding (classroom rate 1.00%)</td><td class="num" id="cellLocal"></td><td class="num" id="pLocalYTD"></td></tr>
+                <tr><td>Social Security (6.20%)</td><td class="num" id="cellSS"></td><td class="num" id="pSSYTD"></td></tr>
+                <tr><td>Medicare (1.45%)</td><td class="num" id="cellMedicare"></td><td class="num" id="pMedYTD"></td></tr>
+                <tr class="total-row"><td>Total Taxes</td><td class="num" id="cellTaxes"></td><td class="num" id="pTaxesYTD"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Pay Summary</div>
+          <div class="summary-row"><strong>Total Hours Worked</strong><span id="pTotalHours"></span></div>
+          <div class="summary-row"><strong>Gross Pay</strong><span id="summaryGross"></span></div>
+          <div class="summary-row"><strong>Taxes Withheld</strong><span id="summaryTaxes"></span></div>
+          <div class="summary-row"><strong>Deductions</strong><span id="summaryOtherDed"></span></div>
+          <div class="summary-row"><strong>Total Taxes + Deductions</strong><span id="cellTotalDed"></span></div>
+          <div class="summary-row net"><strong>NET PAY</strong><span id="cellNet"></span></div>
+        </div>
+      </div>
+      <div class="earnings-note">Classroom simplification: income-tax withholding is calculated using the printed classroom rates. Social Security and Medicare use the rates shown on the stub.</div>
+      <div class="direct-deposit"><b>Payment Method:</b> Direct Deposit &nbsp; | &nbsp; Checking ****<span id="pAcct">7418</span> &nbsp; | &nbsp; Amount Deposited: <span id="pDeposit">Complete the stub</span></div>
+    </div>
+    <div class="print-only print-footer"><span id="printVersion2"></span><span>Page 2 of 3</span></div>
+  </section>
+
+  <section id="questionsPanel" class="panel">
+    <div class="print-only print-page-header">
+      <div class="left"><strong>PAY STUB LEARNING LAB</strong><div id="printStudent3"></div></div>
+      <div class="right">Page 3 of 3</div>
+    </div>
+    <div class="print-only print-page-title">Part 3 — Questions</div>
+
+    <p class="instruction"><strong>Questions:</strong> Use your generated practice pay stub. Question 6 is always about net pay; Questions 1–5 are selected randomly from the question bank. Click <b>Check My Answers</b> once you've answered all six — after that, each answer is checked automatically as you edit it. Dollar answers may be entered with or without a dollar sign or commas.</p>
+    <div class="question-toolbar no-print">
+      <button class="btn btn-primary" id="checkQuestionsBtn">Check My Answers</button>
+      <span class="version-pill" id="questionVersionPill">Version PS-0000</span>
+      <span class="small-note">Questions 1–5 vary by version; Question 6 is always net pay.</span>
+      <span class="progress" id="questionProgress">Questions: 0 / 6 correct</span>
+    </div>
+
+    <div class="questions">
+      <div id="questionCards"></div>
+
+      <div class="completion" id="completionBox">
+        <div>
+          <strong id="completionTitle">Complete all required work to unlock the PDF download.</strong>
+          <div class="small-note" id="completionText">Practice stub: 0/6 correct &nbsp; • &nbsp; Questions: 0/6 correct</div>
+        </div>
+        <button class="btn btn-success" id="printBtn" disabled>Download PDF</button>
+      </div>
+    </div>
+    <div class="print-only print-footer"><span id="printVersion3"></span><span>All required responses verified • Page 3 of 3</span></div>
+  </section>
+</div>
+
+<div class="popover" id="popover" role="dialog" aria-live="polite" tabindex="-1"></div>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <h3>Generate a new practice stub?</h3>
+    <p>Your current practice answers and question responses will be erased and replaced with a new randomized version.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelNewStub">Cancel</button>
+      <button class="btn btn-primary" id="confirmNewStub">Generate New Stub</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const money = n => '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const round2 = n => Math.round((n + Number.EPSILON)*100)/100;
+  const parseNum = v => {
+    const cleaned = String(v||'').replace(/[$,%\s,]/g,'');
+    return cleaned === '' ? NaN : Number(cleaned);
+  };
+  const eqMoney = (input, answer) => {
+    const n = parseNum(input);
+    return Number.isFinite(n) && Math.abs(n-answer) < 0.011;
+  };
+  const randChoice = a => a[Math.floor(Math.random()*a.length)];
+  const randInt = (min,max) => Math.floor(Math.random()*(max-min+1))+min;
+  const pad2 = n => String(n).padStart(2,'0');
+  const fmtDate = d => pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+'/'+d.getFullYear();
+  const addDays = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r; };
+
+  const namePool = ['Taylor Morgan','Jamie Whitfield','Casey Okafor','Riley Thompson','Avery Coleman',
+    'Peyton Alvarez','Sydney Park','Reese Donovan','Quinn Bishop','Morgan Ellis'];
+  const deptPool = ['Operations / Warehouse Associate','Operations / Forklift Operator',
+    'Logistics / Inventory Clerk','Shipping / Dock Associate'];
+  const addressPool = [
+    '219 Maple Ridge Ln, Marietta, GA 30060','874 Sawgrass Dr, Kennesaw, GA 30144',
+    '3312 Halden Way, Woodstock, GA 30188','156 Pinecrest Ave, Roswell, GA 30075',
+    '5029 Corners Pkwy, Norcross, GA 30092','728 Cedarbrook Ct, Smyrna, GA 30080',
+    '441 Ashford Green Dr, Alpharetta, GA 30022','1067 Willow Bend Rd, Lawrenceville, GA 30043'
+  ];
+
+  function getPayPeriod(){
+    // Most recent Friday on/before today, stepped back a random number of biweekly cycles
+    // so the stub is always dated in the past relative to today.
+    const today = new Date();
+    const dayIdx = today.getDay();
+    const diffToFriday = (dayIdx - 5 + 7) % 7;
+    let periodEnd = addDays(today, -diffToFriday);
+    periodEnd = addDays(periodEnd, -14*randInt(0,3));
+    const periodStart = addDays(periodEnd, -13);
+    const payDate = addDays(periodEnd, 5);
+    return {periodStart, periodEnd, payDate};
+  }
+
+  const helpText = {
+    regular:{title:'Regular Pay',type:'Earnings',text:'Money earned during normal work hours.',math:'80.00 hours × $20.00 = $1,600.00'},
+    holiday:{title:'Holiday Pay',type:'Earnings',text:'Compensation for paid holiday hours at the employee’s normal rate.',math:'8.00 hours × $20.00 = $160.00'},
+    federal:{title:'Federal Income Tax',type:'Variable withholding',text:'Actual federal withholding depends on the employee’s W-4, income, filing status, and IRS rules. This classroom example uses a simplified 10% rate.',math:'$1,760.00 × 10.00% = $176.00'},
+    state:{title:'State Income Tax',type:'Classroom percentage',text:'Some states withhold state income tax. This classroom example uses a simplified 3% rate.',math:'$1,760.00 × 3.00% = $52.80'},
+    local:{title:'Local Withholding',type:'Classroom percentage',text:'Some local governments collect an income or occupational tax. This classroom example uses 1%.',math:'$1,760.00 × 1.00% = $17.60'},
+    ss:{title:'Social Security Tax',type:'Percentage deduction',text:'Social Security is part of FICA. For most employees, the employee share is 6.2% of taxable wages up to the annual wage limit.',math:'$1,760.00 × 6.20% = $109.12'},
+    medicare:{title:'Medicare Tax',type:'Percentage deduction',text:'Medicare is part of FICA. The standard employee rate is 1.45% of Medicare wages; higher earners can face an additional Medicare tax.',math:'$1,760.00 × 1.45% = $25.52'},
+    retirement:{title:'401(k) Retirement Contribution',type:'Percentage deduction',text:'Money the employee chooses to contribute to a retirement plan. This example uses 4% of gross pay.',math:'$1,760.00 × 4.00% = $70.40'},
+    health:{title:'Medical Insurance',type:'Fixed deduction',text:'The employee’s share of the health insurance premium. This example uses the same fixed $50 deduction each pay period.',math:'Fixed deduction = $50.00'},
+    gross:{title:'Gross Pay',type:'Before deductions',text:'Total earnings before taxes and deductions are removed.',math:'$1,600.00 regular + $160.00 holiday = $1,760.00'},
+    taxes:{title:'Taxes',type:'Tax withholdings',text:'Add only the tax-related amounts: federal income tax, state income tax, local withholding, Social Security, and Medicare.',math:'Federal + State + Local + Social Security + Medicare'},
+    otherded:{title:'Deductions',type:'Non-tax deductions',text:'Deductions are amounts taken from pay that are not taxes. On this pay stub, that means the 401(k) retirement contribution and medical insurance.',math:'$70.40 retirement + $50.00 insurance = $120.40'},
+    deductions:{title:'Total Taxes + Deductions',type:'Everything removed from gross pay',text:'To find everything removed from gross pay, add the Taxes Withheld total and the Deductions total.',math:'$381.04 taxes + $120.40 deductions = $501.44'},
+    net:{title:'Net Pay',type:'Take-home pay',text:'The amount left after all deductions — usually the amount deposited into the employee’s account.',math:'$1,760.00 − $501.44 = $1,258.56'}
+  };
+
+  const pop = document.getElementById('popover');
+  let activeHelpBtn=null;
+  function closePopover(){
+    pop.classList.remove('show');
+    if(activeHelpBtn){ activeHelpBtn.setAttribute('aria-expanded','false'); activeHelpBtn=null; }
+  }
+  document.querySelectorAll('.help').forEach(btn=>{
+    btn.setAttribute('aria-haspopup','dialog');
+    btn.setAttribute('aria-expanded','false');
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const wasOpenForThisBtn = activeHelpBtn===btn && pop.classList.contains('show');
+      closePopover();
+      if(wasOpenForThisBtn) return;
+      const h=helpText[btn.dataset.help];
+      pop.innerHTML='<button type="button" class="popover-close" aria-label="Close">×</button><b>'+h.title+'</b><div class="subhead">What it is</div><div>'+h.text+'</div><div class="subhead">Type</div><div>'+h.type+'</div><div class="subhead">Calculation</div><div class="math">'+h.math+'</div>';
+      pop.classList.add('show');
+      btn.setAttribute('aria-expanded','true');
+      activeHelpBtn=btn;
+      const r=btn.getBoundingClientRect(), width=Math.min(370,window.innerWidth-30);
+      let left=Math.max(15,Math.min(r.left,window.innerWidth-width-15)), top=r.bottom+8;
+      if(top+230>window.innerHeight) top=Math.max(15,r.top-235);
+      pop.style.left=left+'px'; pop.style.top=top+'px';
+      pop.querySelector('.popover-close').addEventListener('click',ev=>{ev.stopPropagation();closePopover();btn.focus();});
+    });
+  });
+  document.addEventListener('click',closePopover);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&pop.classList.contains('show')){ const b=activeHelpBtn; closePopover(); if(b) b.focus(); } });
+  pop.addEventListener('click',e=>e.stopPropagation());
+
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active'); document.getElementById(t.dataset.target).classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  const today = new Date();
+  document.getElementById('studentDate').value = today.toISOString().slice(0,10);
+
+  ['studentName','studentPeriod','studentDate'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',syncStudentPrint);
+  });
+  function syncStudentPrint(){
+    const name=document.getElementById('studentName').value.trim()||'Student: ____________________';
+    const period=document.getElementById('studentPeriod').value.trim()||'Period: ____';
+    const date=document.getElementById('studentDate').value||'Date: __________';
+    const txt = (name.startsWith('Student:')?name:'Student: '+name)+'   •   '+(period.startsWith('Period:')?period:'Period: '+period)+'   •   '+(date.startsWith('Date:')?date:'Date: '+date);
+    ['printStudent1','printStudent2','printStudent3'].forEach(id=>document.getElementById(id).textContent=txt);
+  }
+  syncStudentPrint();
+
+  let data={}, practiceAnswers={}, blankFields=[], versionCode='';
+  const fieldDefs = {
+    regular:{cell:'cellRegular', label:'Regular earnings'},
+    overtime:{cell:'cellOvertime', label:'Overtime earnings'},
+    federal:{cell:'cellFederal', label:'Federal tax'},
+    state:{cell:'cellState', label:'State tax'},
+    local:{cell:'cellLocal', label:'Local tax'},
+    ss:{cell:'cellSS', label:'Social Security'},
+    medicare:{cell:'cellMedicare', label:'Medicare'},
+    retirement:{cell:'cellRetirement', label:'Retirement'},
+    gross:{cell:'cellGross', label:'Gross pay'},
+    taxes:{cell:'cellTaxes', label:'Taxes total'},
+    other:{cell:'cellOtherDed', label:'Other deductions'},
+    totalDed:{cell:'cellTotalDed', label:'Total deductions'},
+    net:{cell:'cellNet', label:'Net pay'}
+  };
+
+  const pools = [
+    ['overtime','federal','ss','medicare','gross','net'],
+    ['regular','state','medicare','retirement','totalDed','net'],
+    ['overtime','federal','local','ss','taxes','net'],
+    ['regular','federal','medicare','retirement','gross','totalDed'],
+    ['overtime','state','ss','retirement','other','net']
+  ];
+
+  function realisticYTD(current, periods, variability=.16){
+    let total=0;
+    for(let i=0;i<periods;i++){
+      const factor=1 + (Math.random()*2-1)*variability;
+      total += current*factor;
+    }
+    return round2(Math.max(total,0));
+  }
+
+  // Cache lookups for elements that persist across regenerations (not the
+  // dynamically-recreated blank-answer inputs, which are re-fetched fresh each time).
+  const domCache={};
+  function $(id){ return domCache[id] || (domCache[id]=document.getElementById(id)); }
+
+  function makeInput(field){
+    return '$<input class="money-input practice-answer" inputmode="decimal" id="a_'+field+'" aria-label="'+fieldDefs[field].label+'"><span id="s_'+field+'" class="status-icon"></span>';
+  }
+
+  function setCell(field,value){
+    const cell=document.getElementById(fieldDefs[field].cell);
+    if(blankFields.includes(field)) cell.innerHTML=makeInput(field);
+    else cell.textContent=money(value);
+  }
+
+  function attachPracticeListeners(){
+    blankFields.forEach(field=>{
+      const el=document.getElementById('a_'+field);
+      const check=()=>{
+        if(el.value.trim()===''){
+          el.classList.remove('correct','incorrect'); document.getElementById('s_'+field).textContent=''; practiceAnswers[field]=false;
+        }else if(eqMoney(el.value,data[field])){
+          el.classList.add('correct');el.classList.remove('incorrect');
+          const s=document.getElementById('s_'+field);s.textContent='✓';s.className='status-icon ok';practiceAnswers[field]=true;
+        }else{
+          el.classList.add('incorrect');el.classList.remove('correct');
+          const s=document.getElementById('s_'+field);s.textContent='✕';s.className='status-icon no';practiceAnswers[field]=false;
+        }
+        document.getElementById('pDeposit').textContent=Object.values(practiceAnswers).every(Boolean)?money(data.net):'Complete the stub';
+        updateAllProgress();
+      };
+      el.addEventListener('input',check); el.addEventListener('blur',check);
+    });
+  }
+
+  function enableEnterAdvance(nodeList){
+    const els=Array.from(nodeList);
+    els.forEach((el,idx)=>{
+      el.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){
+          e.preventDefault();
+          const next=els[idx+1];
+          if(next) next.focus(); else el.blur();
+        }
+      });
+    });
+  }
+
+  let selectedQuestions=[], questionsChecked=false;
+
+  const questionBank = [
+    {id:'rate', prompt:"What is the employee's hourly rate on the practice pay stub?", type:'money', hint:'Use the hourly rate shown in the Regular earnings row.', answer:()=>data.rate},
+    {id:'overtime', prompt:'How much did the employee earn in overtime during this pay period?', type:'money', hint:'Overtime earnings = overtime hours × overtime rate.', answer:()=>data.overtime},
+    {id:'ssRate', prompt:'What percentage of gross pay was withheld for Social Security?', type:'percent', placeholder:'Example: 6.2%', hint:'Look at the percentage printed beside Social Security.', answer:()=>6.2},
+    {id:'taxes', prompt:'What is the total amount taken out for taxes?', type:'money', hint:'Find the Total Taxes row at the bottom of the Taxes Withheld section.', answer:()=>data.taxes},
+    {id:'fixed', prompt:'Which deduction on the practice stub is a fixed dollar amount instead of a percentage of gross pay?', type:'text', placeholder:'Type the deduction name', hint:'Look for the deduction marked “fixed.”', check:v=>{const x=String(v||'').toLowerCase().trim();return x.includes('medical')||x.includes('health')||x.includes('insurance');}},
+    {id:'gross', prompt:'What is the employee\'s gross pay for this pay period?', type:'money', hint:'Gross pay is regular earnings plus overtime earnings.', answer:()=>data.gross},
+    {id:'totalDed', prompt:'What is the total amount removed for taxes and deductions combined?', type:'money', hint:'Add Total Taxes and Total Deductions, or use the combined total in Pay Summary.', answer:()=>data.totalDed},
+    {id:'otherDed', prompt:'What is the total amount taken out in the Deductions section?', type:'money', hint:'Use the Total Deductions row at the bottom of the Deductions section.', answer:()=>data.other},
+    {id:'federal', prompt:'How much federal income tax was withheld this pay period?', type:'money', hint:'Find Federal Income Tax in the Taxes Withheld section.', answer:()=>data.federal},
+    {id:'regular', prompt:'How much did the employee earn from regular hours before overtime?', type:'money', hint:'Regular earnings = regular hours × hourly rate.', answer:()=>data.regular}
+  ];
+
+  const netQuestion={id:'net', prompt:'What is the employee\'s net pay — the amount actually deposited into the bank account?', type:'money', hint:'Net pay is gross pay minus total deductions.', answer:()=>data.net};
+
+  function shuffled(arr){
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  function questionIsCorrect(q,value){
+    if(q.check) return q.check(value);
+    if(q.type==='percent') return Math.abs(parseNum(value)-q.answer())<.011;
+    return eqMoney(value,q.answer());
+  }
+
+  function renderQuestions(savedIds){
+    selectedQuestions=savedIds ? savedIds.map(id=>questionBank.concat(netQuestion).find(q=>q.id===id)) : shuffled(questionBank).slice(0,5).concat(netQuestion);
+    questionsChecked=false;
+    const wrap=document.getElementById('questionCards');
+    wrap.innerHTML=selectedQuestions.map((q,i)=>{
+      const n=i+1, cls=q.type==='text'?'answer-input text':'answer-input';
+      const mode=q.type==='text'?'':' inputmode="decimal"';
+      const ph=q.placeholder?' placeholder="'+q.placeholder+'"':'';
+      return '<div class="q-card"><label><span class="q-num">'+n+'.</span> '+q.prompt+'</label><input class="'+cls+'" id="q'+n+'"'+mode+ph+'><div class="feedback" id="f'+n+'"></div></div>';
+    }).join('');
+    selectedQuestions.forEach((q,i)=>{
+      const n=i+1, el=document.getElementById('q'+n);
+      el.addEventListener('input',()=>{ if(questionsChecked) checkQuestions(); });
+    });
+    enableEnterAdvance(document.querySelectorAll('#questionCards .answer-input'));
+  }
+
+  function clearQuestions(){
+    for(let i=1;i<=6;i++){
+      const q=document.getElementById('q'+i),f=document.getElementById('f'+i);
+      if(!q||!f) continue;
+      q.value='';q.classList.remove('correct','incorrect');f.textContent='';f.className='feedback';
+    }
+    questionsChecked=false;
+  }
+
+  function generateStub(){
+    const rate=randChoice([16,16.5,17,17.5,18,18.5,19,19.5,20,20.5,21,21.5,22,22.5,23,23.5,24,24.5,25]);
+    // Regular hours are capped at the standard 80-hour biweekly baseline (40 hrs/week);
+    // overtime hours represent time worked beyond that baseline, so the two numbers
+    // are never in conflict with how overtime actually accrues.
+    const regHours=80;
+    const otHours=randChoice([0,2,3,4,5,6,7,8]);
+    const otRate=round2(rate*1.5), regular=round2(regHours*rate), overtime=round2(otHours*otRate), gross=round2(regular+overtime);
+    const federal=round2(gross*.10), state=round2(gross*.03), local=round2(gross*.01), ss=round2(gross*.062),
+          medicare=round2(gross*.0145), retirement=round2(gross*.04), health=50;
+    const taxes=round2(federal+state+local+ss+medicare), other=round2(retirement+health), totalDed=round2(taxes+other), net=round2(gross-totalDed);
+    const priorPeriods=randInt(6,11);
+    const totalHours=round2(regHours+otHours);
+
+    data={rate,regHours,otHours,otRate,regular,overtime,gross,federal,state,local,ss,medicare,retirement,health,taxes,other,totalDed,net,priorPeriods,totalHours};
+    versionCode='PS-'+randInt(1000,9999);
+    blankFields=[...randChoice(pools)];
+    practiceAnswers={}; blankFields.forEach(f=>practiceAnswers[f]=false);
+
+    $('versionPill').textContent='Version '+versionCode;
+    $('questionVersionPill').textContent='Version '+versionCode;
+    $('printVersion2').textContent='Practice Version: '+versionCode;
+    $('printVersion3').textContent='Practice Version: '+versionCode;
+    $('practiceStatement').textContent='Statement No. 000'+randInt(21000,29999);
+    $('pPTO').textContent=(Math.round((randInt(24,58)+.5)*2)/2).toFixed(1)+' hours';
+
+    // Employee identity, filing status, and account details vary each version so
+    // stubs don't look identical across students / regenerations.
+    $('pName').textContent=randChoice(namePool);
+    $('pEmpId').textContent=randInt(10000,99999);
+    $('pDept').textContent=randChoice(deptPool);
+    const filing=randChoice(['Single','Married']);
+    $('pFedFiling').textContent=filing;
+    $('pStateFiling').textContent=filing;
+    $('pAddress').textContent=randChoice(addressPool);
+    $('pSSN').textContent='***-**-'+randInt(1000,9999);
+    $('pAcct').textContent=randInt(1000,9999);
+
+    const {periodStart,periodEnd,payDate}=getPayPeriod();
+    $('practicePeriod').textContent=fmtDate(periodStart)+' - '+fmtDate(periodEnd);
+    $('practicePayDate').textContent=fmtDate(payDate);
+    $('pHireDate').textContent=fmtDate(addDays(periodEnd, -randInt(180,1460)));
+
+    $('pRegHours').textContent=regHours.toFixed(2);
+    $('pRate').textContent=money(rate);
+    $('pOtHours').textContent=otHours.toFixed(2);
+    $('pOtRate').textContent=money(otRate);
+    $('pTotalHours').textContent=totalHours.toFixed(2);
+
+    setCell('regular',regular); setCell('overtime',overtime); setCell('federal',federal); setCell('state',state);
+    setCell('local',local); setCell('ss',ss); setCell('medicare',medicare); setCell('retirement',retirement);
+    setCell('gross',gross); setCell('taxes',taxes); setCell('other',other); setCell('totalDed',totalDed); setCell('net',net);
+
+    const ytdRegular=realisticYTD(regular,priorPeriods,.13);
+    const ytdOvertime=realisticYTD(Math.max(overtime*.55,25),priorPeriods,.65);
+    const ytdFederal=realisticYTD(federal,priorPeriods,.11);
+    const ytdState=realisticYTD(state,priorPeriods,.11);
+    const ytdLocal=realisticYTD(local,priorPeriods,.11);
+    const ytdSS=realisticYTD(ss,priorPeriods,.11);
+    const ytdMedicare=realisticYTD(medicare,priorPeriods,.11);
+    const ytdRetirement=realisticYTD(retirement,priorPeriods,.13);
+    const ytdHealth=round2(50*priorPeriods);
+    const ytdGross=round2(ytdRegular+ytdOvertime);
+    const ytdTaxes=round2(ytdFederal+ytdState+ytdLocal+ytdSS+ytdMedicare);
+    const ytdOther=round2(ytdRetirement+ytdHealth);
+
+    $('pRegularYTD').textContent=money(ytdRegular);
+    $('pOtYTD').textContent=money(ytdOvertime);
+    $('pGrossYTD').textContent=money(ytdGross);
+    $('pFedYTD').textContent=money(ytdFederal);
+    $('pStateYTD').textContent=money(ytdState);
+    $('pLocalYTD').textContent=money(ytdLocal);
+    $('pSSYTD').textContent=money(ytdSS);
+    $('pMedYTD').textContent=money(ytdMedicare);
+    $('pTaxesYTD').textContent=money(ytdTaxes);
+    $('pRetYTD').textContent=money(ytdRetirement);
+    $('pHealthYTD').textContent=money(ytdHealth);
+    $('pOtherDedYTD').textContent=money(ytdOther);
+    $('summaryGross').textContent=blankFields.includes('gross')?'See Earnings total':money(gross);
+    $('summaryTaxes').textContent=blankFields.includes('taxes')?'See Taxes total':money(taxes);
+    $('summaryOtherDed').textContent=blankFields.includes('other')?'See Deductions total':money(other);
+    $('pDeposit').textContent='Complete the stub';
+
+    renderQuestions();
+    attachPracticeListeners();
+    enableEnterAdvance(document.querySelectorAll('.practice-answer'));
+    updateAllProgress();
+  }
+
+  function feedbackForQuestion(i){
+    return selectedQuestions[i-1] ? selectedQuestions[i-1].hint : 'Review the practice pay stub.';
+  }
+
+  function checkQuestions(){
+    questionsChecked=true;
+    const checks=selectedQuestions.map((q,i)=>questionIsCorrect(q,document.getElementById('q'+(i+1)).value));
+    checks.forEach((ok,i)=>{
+      const n=i+1,el=document.getElementById('q'+n),f=document.getElementById('f'+n);
+      el.classList.toggle('correct',ok);el.classList.toggle('incorrect',!ok);
+      f.textContent=ok?'✓ Correct':'✕ '+feedbackForQuestion(n);f.className='feedback '+(ok?'ok':'no');
+    });
+    updateAllProgress();
+  }
+
+  function countQuestionCorrect(){
+    let n=0; for(let i=1;i<=6;i++) if(document.getElementById('q'+i).classList.contains('correct')) n++; return n;
+  }
+
+  function updateAllProgress(){
+    const p=Object.values(practiceAnswers).filter(Boolean).length,q=countQuestionCorrect(),done=p===6&&q===6;
+    document.getElementById('practiceProgress').textContent='Practice: '+p+' / 6 correct';
+    document.getElementById('questionProgress').textContent='Questions: '+q+' / 6 correct';
+    document.getElementById('tab2Badge').textContent=done||p===6?'✓':p+'/6';
+    document.getElementById('tab2Badge').classList.toggle('done',p===6);
+    document.getElementById('tab3Badge').textContent=q===6?'✓':q+'/6';
+    document.getElementById('tab3Badge').classList.toggle('done',q===6);
+    document.getElementById('completionText').innerHTML='Practice stub: '+p+'/6 correct &nbsp; • &nbsp; Questions: '+q+'/6 correct';
+    document.getElementById('printBtn').disabled=!done;
+    document.getElementById('completionBox').classList.toggle('done',done);
+    document.getElementById('completionTitle').textContent=done?'All work is correct — the PDF download is unlocked.':'Complete all required work to unlock the PDF download.';
+  }
+
+  document.getElementById('checkQuestionsBtn').addEventListener('click',checkQuestions);
+
+  // Confirm before erasing any entered work.
+  const modal=document.getElementById('confirmModal');
+  document.getElementById('newStubBtn').addEventListener('click',()=>{
+    const anyPractice=blankFields.some(f=>{const el=document.getElementById('a_'+f);return el&&el.value.trim();});
+    const anyQuestions=[1,2,3,4,5,6].some(i=>document.getElementById('q'+i).value.trim());
+    if(anyPractice||anyQuestions) modal.classList.add('show'); else generateStub();
+  });
+  document.getElementById('cancelNewStub').addEventListener('click',()=>modal.classList.remove('show'));
+  document.getElementById('confirmNewStub').addEventListener('click',()=>{modal.classList.remove('show');generateStub();});
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+
+  // Clear answers without generating a new stub (keeps the same version/numbers).
+  document.getElementById('clearAnswersBtn').addEventListener('click',()=>{
+    const anyPractice=blankFields.some(f=>{const el=document.getElementById('a_'+f);return el&&el.value.trim();});
+    const anyQuestions=[1,2,3,4,5,6].some(i=>document.getElementById('q'+i).value.trim());
+    if(!anyPractice&&!anyQuestions) return;
+    if(!confirm('Clear all your entered answers on this version? The stub itself will stay the same.')) return;
+    blankFields.forEach(f=>{
+      const el=document.getElementById('a_'+f);
+      if(el){ el.value=''; el.classList.remove('correct','incorrect'); }
+      const s=document.getElementById('s_'+f); if(s) s.textContent='';
+      practiceAnswers[f]=false;
+    });
+    document.getElementById('pDeposit').textContent='Complete the stub';
+    clearQuestions();
+    updateAllProgress();
+  });
+
+
+  // Export the exact randomized version as well as answers; no images or libraries.
+  const displayIds=["versionPill", "questionVersionPill", "printVersion2", "printVersion3", "practiceStatement", "pPTO", "pName", "pEmpId", "pDept", "pFedFiling", "pStateFiling", "pAddress", "pSSN", "pAcct", "practicePeriod", "practicePayDate", "pHireDate", "pRegHours", "pRate", "pOtHours", "pOtRate", "pTotalHours", "pRegularYTD", "pOtYTD", "pGrossYTD", "pFedYTD", "pStateYTD", "pLocalYTD", "pSSYTD", "pMedYTD", "pTaxesYTD", "pRetYTD", "pHealthYTD", "pOtherDedYTD", "summaryGross", "summaryTaxes", "summaryOtherDed", "pDeposit"];
+  const dataKeys='rate regHours otHours otRate regular overtime gross federal state local ss medicare retirement health taxes other totalDed net priorPeriods totalHours'.split(' ');
+  function reportFile(text){const el=document.getElementById('fileStatus');el.hidden=false;el.textContent=text;}
+  function captureProgress(){
+    return {
+      data:{...data},blankFields:[...blankFields],versionCode,
+      display:Object.fromEntries(displayIds.map(id=>[id,$(id).textContent])),
+      practiceValues:Object.fromEntries(blankFields.map(f=>[f,document.getElementById('a_'+f).value])),
+      questionIds:selectedQuestions.map(q=>q.id),questionValues:selectedQuestions.map((q,i)=>document.getElementById('q'+(i+1)).value),
+      questionsChecked,student:['studentName','studentPeriod','studentDate'].map(id=>document.getElementById(id).value),
+      activePanel:(document.querySelector('.panel.active')||document.getElementById('referencePanel')).id
+    };
+  }
+  function validateProgress(p){
+    const obj=v=>v && typeof v==='object' && !Array.isArray(v);
+    const text=v=>typeof v==='string' && v.length<=100000;
+    if(!obj(p) || !obj(p.data) || dataKeys.some(k=>!Number.isFinite(p.data[k]) || p.data[k]<0 || p.data[k]>1e9) ||
+       !Array.isArray(p.blankFields) || !pools.some(pool=>JSON.stringify(pool)===JSON.stringify(p.blankFields)) ||
+       typeof p.versionCode!=='string' || !/^PS-\d{4}$/.test(p.versionCode) || !obj(p.display) ||
+       displayIds.some(id=>typeof p.display[id]!=='string' || p.display[id].length>1000) || !obj(p.practiceValues) ||
+       p.blankFields.some(f=>!text(p.practiceValues[f])) || !Array.isArray(p.questionIds) || p.questionIds.length!==6 ||
+       p.questionIds[5]!=='net' || new Set(p.questionIds).size!==6 || !p.questionIds.slice(0,5).every(id=>questionBank.some(q=>q.id===id)) ||
+       !Array.isArray(p.questionValues) || p.questionValues.length!==6 || !p.questionValues.every(text) ||
+       typeof p.questionsChecked!=='boolean' || !Array.isArray(p.student) || p.student.length!==3 || !p.student.every(text) ||
+       !['referencePanel','practicePanel','questionsPanel'].includes(p.activePanel)) throw Error('Invalid progress');
+    const date=document.createElement('input');date.type='date';date.value=p.student[2];
+    if(date.value!==p.student[2]) throw Error('Invalid date');
+    return p;
+  }
+  function restoreProgress(p){
+    data=Object.fromEntries(dataKeys.map(k=>[k,p.data[k]]));blankFields=[...p.blankFields];versionCode=p.versionCode;
+    practiceAnswers=Object.fromEntries(blankFields.map(f=>[f,false]));
+    displayIds.forEach(id=>$(id).textContent=p.display[id]);
+    Object.keys(fieldDefs).forEach(f=>setCell(f,data[f]));
+    renderQuestions(p.questionIds);attachPracticeListeners();enableEnterAdvance(document.querySelectorAll('.practice-answer'));
+    blankFields.forEach(f=>{const el=document.getElementById('a_'+f);el.value=p.practiceValues[f];el.dispatchEvent(new Event('input'));});
+    p.questionValues.forEach((v,i)=>document.getElementById('q'+(i+1)).value=v);
+    if(p.questionsChecked) checkQuestions(); else updateAllProgress();
+    ['studentName','studentPeriod','studentDate'].forEach((id,i)=>document.getElementById(id).value=p.student[i]);
+    syncStudentPrint();closePopover();modal.classList.remove('show');
+    document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.target===p.activePanel));
+    document.querySelectorAll('.panel').forEach(el=>el.classList.toggle('active',el.id===p.activePanel));
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  function downloadFile(blob,filename){
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }
+  function filenameName(){return (document.getElementById('studentName').value||'Student').replace(/[^A-Za-z0-9 _-]/g,'').trim()||'Student';}
+  document.getElementById('saveProgressBtn').addEventListener('click',()=>{
+    try{
+      const payload={activity:'pay-stub-learning-lab',version:1,savedAt:new Date().toISOString(),progress:captureProgress()};
+      downloadFile(new Blob([JSON.stringify(payload)],{type:'application/json'}),`Paycheck Deductions - ${filenameName()} - Progress.json`);
+      reportFile('Progress file downloaded. Put it in OneDrive so you can open it on another device.');
+    }catch{reportFile('Progress could not be downloaded. Try Save Progress again.');}
+  });
+  document.getElementById('loadProgressBtn').addEventListener('click',()=>document.getElementById('progressFile').click());
+  document.getElementById('progressFile').addEventListener('change',async event=>{
+    const file=event.target.files[0];event.target.value='';if(!file)return;
+    try{
+      if(file.size>2000000)throw Error('File too large');
+      const payload=JSON.parse(await file.text());
+      if(payload.activity!=='pay-stub-learning-lab' || payload.version!==1)throw Error('Wrong activity');
+      const p=validateProgress(payload.progress);
+      const current=captureProgress();
+      if((current.student[0].trim() || current.student[1].trim() || Object.values(current.practiceValues).some(v=>v.trim()) || current.questionValues.some(v=>v.trim())) &&
+         !confirm('Load this file and replace the current version and answers? Save Progress first if you want to keep this work.')){
+        reportFile('Load canceled. Your current work is unchanged.');return;
+      }
+      restoreProgress(p);reportFile('Progress loaded, including your original pay stub and questions. Continue where you left off.');
+    }catch{reportFile('Choose a valid Paycheck Deductions .json file from Save Progress. Your current work is unchanged.');}
+  });
+  function pdfText(value) {
+    return String(value).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-')
+      .replace(/…/g,'...').replace(/[·•]/g,' / ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e\n]/g,'?');
+  }
+  function pdfEscape(value) { return pdfText(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); }
+  function wrapText(value,limit) {
+    const words=pdfText(value).replace(/\s+/g,' ').trim().split(' '), lines=[]; let line='';
+    for (let word of words) {
+      if (line && line.length+word.length+1>limit) { lines.push(line); line=''; }
+      while (word.length>limit) { lines.push(word.slice(0,limit)); word=word.slice(limit); }
+      if (word) line+=(line?' ':'')+word;
+    }
+    if (line) lines.push(line); return lines;
+  }
+  function panelPdfText(section) {
+    // Walk the current DOM so every optional entry and worksheet row is included.
+    function read(node) {
+      if (node.nodeType===3) return node.textContent.replace(/\s+/g,' ');
+      if (node.nodeType!==1) return '';
+      if (node.matches('button, .no-print, .print-only, .instruction, .completion, .feedback, .status-icon')) return '';
+      if (node.matches('input, textarea')) {
+        if (node.type==='radio' || node.type==='checkbox') return node.checked?'[X] ':'[ ] ';
+        return ` [${node.value || 'blank'}] `;
+      }
+      if (node.tagName==='BR') return '\n';
+      const text=[...node.childNodes].map(read).join(' ');
+      if(node.matches('.stub-label')) return text.trim()+': ';
+      if(node.tagName==='SMALL') return text+'\n';
+      if (node.tagName==='TD' || node.tagName==='TH') return text.trim()+' | ';
+      if (['DIV','P','TR','FIELDSET','LEGEND','LABEL','OL','LI'].includes(node.tagName)) return '\n'+text+'\n';
+      return text;
+    }
+    return read(section).split('\n').map(line=>line.replace(/\s+/g,' ').trim().replace(/\s*\|\s*$/,'')).filter(Boolean);
+  }
+  function makePdfBytes() {
+    const sheets=[]; let ops=[], y=744, formTitle='';
+    const finish=()=>{ if(ops.length) sheets.push(ops.join('\n')); ops=[]; y=744; };
+    const rawLine=(text,size=8.5,bold=false)=> {
+      ops.push(`BT /${bold?'F2':'F1'} ${size} Tf 1 0 0 1 48 ${y.toFixed(1)} Tm (${pdfEscape(text)}) Tj ET`); y-=size*1.25;
+    };
+    const start=continued=> {
+      rawLine(formTitle+(continued?' (continued)':''),14,true);
+      rawLine('PAY STUB LEARNING LAB - CLASSROOM PRACTICE',8);
+      y-=10; ops.push(`0.75 G 48 ${y} m 564 ${y} l S 0 G`); y-=18;
+    };
+    const ensure=height=>{ if(y-height<50){finish();start(true);} };
+    const paragraph=(text,size=8.5,bold=false)=> {
+      const lines=wrapText(text,Math.floor(516/(size*0.6)));
+      const blockHeight=lines.length*size*1.25+1;
+      if(blockHeight<600) ensure(blockHeight);
+      for(const line of lines){ensure(size*1.25);rawLine(line,size,bold);} y-=1;
+    };
+    const titles=['Part 1 - Reference Pay Stub','Part 2 - Practice Pay Stub','Part 3 - Questions'];
+    ['referencePanel','practicePanel','questionsPanel'].forEach((id,i)=>{
+      finish();formTitle=titles[i];start(false);
+      paragraph(document.getElementById('printStudent1').textContent,8);
+      if(i>0)paragraph('Practice Version: '+versionCode,9,true);
+      for(const line of panelPdfText(document.getElementById(id))) paragraph(line);
+    });
+    finish();
+    const objects=[]; objects[1]='<< /Type /Catalog /Pages 2 0 R >>';
+    objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>';
+    objects[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>'; const kids=[];
+    sheets.forEach((content,i)=>{
+      content+=`\nBT /F1 8 Tf 1 0 0 1 48 28 Tm (Paycheck Deductions - Page ${i+1} of ${sheets.length}) Tj ET`;
+      const pn=5+i*2, cn=pn+1; kids.push(`${pn} 0 R`);
+      objects[pn]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cn} 0 R >>`;
+      objects[cn]=`<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+    });
+    objects[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${sheets.length} >>`;
+    let pdf='%PDF-1.4\n', offsets=[0];
+    for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=`${i} 0 obj\n${objects[i]}\nendobj\n`;}
+    const xref=pdf.length;pdf+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+    for(let i=1;i<objects.length;i++)pdf+=`${String(offsets[i]).padStart(10,'0')} 00000 n \n`;
+    pdf+=`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new TextEncoder().encode(pdf);
+  }
+
+  document.getElementById('printBtn').addEventListener('click',()=>{
+    blankFields.forEach(f=>document.getElementById('a_'+f).dispatchEvent(new Event('input')));
+    checkQuestions();if(document.getElementById('printBtn').disabled)return;
+    syncStudentPrint();closePopover();
+    try{
+      downloadFile(new Blob([makePdfBytes()],{type:'application/pdf'}),`Paycheck Deductions - ${filenameName()}.pdf`);
+      reportFile('PDF downloaded. Upload that file to the Canvas assignment.');
+    }catch{reportFile('The PDF could not be downloaded. Save Progress, then try again.');}
+  });
+
+  generateStub();
+})();
+</script>
+</body>
+</html>
